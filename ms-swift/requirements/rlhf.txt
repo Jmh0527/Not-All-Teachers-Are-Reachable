@@ -1,0 +1,7 @@
+# 训练脚本 (scripts/*/opd-rl, scripts/*/rl) 运行时实际安装的 pin 版本。
+# 本文件与 requirements/framework.txt、requirements/megatron.txt 共同构成本文的复现环境；
+# 脚本里的 `pip install` 行是权威来源，改这里时请同步改脚本。
+vllm==0.19.1
+math_verify
+latex2sympy2_extended
+weave

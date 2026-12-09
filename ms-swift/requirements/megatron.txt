@@ -1,0 +1,4 @@
+# 版本与训练脚本内的 pip install 行一致 (scripts 里是权威来源)。
+mcore-bridge==1.6.1
+megatron-core==0.16.1
+peft>=0.15

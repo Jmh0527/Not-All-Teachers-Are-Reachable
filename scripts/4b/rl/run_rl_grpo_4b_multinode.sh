@@ -1,0 +1,84 @@
+#!/bin/bash
+# =============================================================================
+# RL (GRPO) — Qwen3-4B [math 域]  [4 节点 × 8×H800, Megatron 后端] — Launcher
+# =============================================================================
+# 参考: yy/.../sft_train_start_27B.sh (27B 多节点 SFT launcher)
+#       _exp/scripts/8gpu_0803/run_rl_9b_multinode.sh (9B 多节点 RL launcher)
+#
+# 用法:
+#   bash run_rl_grpo_4b_multinode.sh            # 启动多节点 RL 训练
+#   bash run_rl_grpo_4b_multinode.sh --kill     # 杀掉 hostfile 中各节点残留进程
+#
+# hostfile: $TASK_HOST_FILE (默认 ~/zaip_hostfile), 每行 "<ip> slots=8". 首行为 master.
+#   示例 (4 节点):
+#     192.168.1.10 slots=8
+#     192.168.1.11 slots=8
+#     192.168.1.12 slots=8
+#     192.168.1.13 slots=8
+#
+# 原理:
+#   - master 节点读本脚本, 通过 ssh 在各 worker 节点后台拉起 train 脚本,
+#     传入 NNODES/NODE_RANK/MASTER_ADDR/MASTER_PORT; 再在 master 上阻塞执行同一训练脚本.
+#   - 训练脚本用这些 env 前缀让 swift cli 自动拼 torchrun 多节点.
+#   - 脚本/数据/OUTPUT_DIR 在共享盘上各节点路径一致, HF 缓存走各节点 /tmp 本地.
+# =============================================================================
+export MGEORL_ROOT=${MGEORL_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}
+# 训练节点需要的环境变量 (随 ssh 命令行透传到各 worker)
+export MGEORL_MODEL_ROOT=${MGEORL_MODEL_ROOT:?请先设置 MGEORL_MODEL_ROOT}
+export MEGATRON_LM_PATH=${MEGATRON_LM_PATH:?请先设置 MEGATRON_LM_PATH}
+ENV_PREFIX="MGEORL_ROOT=$MGEORL_ROOT MGEORL_MODEL_ROOT=$MGEORL_MODEL_ROOT MEGATRON_LM_PATH=$MEGATRON_LM_PATH"
+
+export TASK_HOST_FILE=${TASK_HOST_FILE:-$HOME/zaip_hostfile}
+export TASK_MASTER_IP=$(head -n 1 $TASK_HOST_FILE | awk -F ' ' '{print $1}')
+export TASK_MASTER_PORT=${TASK_MASTER_PORT:-29500}
+# 脚本所在目录 (共享盘, 各节点同路径); train 脚本与之同目录
+export TASK_EXP_DIR=$(cd $(dirname $0); pwd)
+export TASK_NNODES=$(cat $TASK_HOST_FILE | grep slots | wc -l)
+
+CUR_DIR=$(cd $(dirname $0); pwd)
+cd $CUR_DIR
+# 拷贝并清理 hostfile 末尾空行
+cp ~/zaip_hostfile ${CUR_DIR}/hostfile 2>/dev/null || cp $TASK_HOST_FILE ${CUR_DIR}/hostfile
+sed -i '${/^$/d;}' hostfile
+
+echo "================== RL-GRPO-4B Multi-node Launcher =="
+echo "TASK_HOST_FILE  = $TASK_HOST_FILE"
+echo "TASK_MASTER_IP  = $TASK_MASTER_IP (master)"
+echo "TASK_MASTER_PORT= $TASK_MASTER_PORT"
+echo "TASK_NNODES     = $TASK_NNODES"
+echo "TASK_EXP_DIR    = $TASK_EXP_DIR"
+echo "hostfile:"
+cat hostfile
+
+# ---- --kill: 杀掉各节点残留训练进程后退出 ----
+if [[ "$1" == "--kill" ]]; then
+  echo "Killing residual training processes on all nodes..."
+  while read node; do
+    node_name=$(echo $node | cut -d ' ' -f1)
+    echo "Killing on $node_name"
+    ssh -n -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null $node_name \
+      'pkill -f -9 "[r]un_rl_grpo_4b_multinode_train"; pkill -f -9 "[t]orchrun"; pkill -f -9 "[m]egatron rlhf"; pkill -9 python3.11; pkill -9 python' 2>/dev/null
+  done < hostfile
+  exit 0
+fi
+
+echo "#### TASK_MASTER_IP is $TASK_MASTER_IP"
+
+# worker 节点: 后台 ssh 拉起 (NODE_RANK 从 1 开始)
+export TASK_NODE_K=1
+for TASK_NODE_IP in $(cat $TASK_HOST_FILE | grep slots | grep -v $TASK_MASTER_IP | awk -F ' ' '{print $1}'); do
+    echo "#### TASK_NODE_IP is $TASK_NODE_IP (NODE_RANK=$TASK_NODE_K)"
+    ssh -f -p 22 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+      root@$TASK_NODE_IP \
+      "$ENV_PREFIX bash $TASK_EXP_DIR/run_rl_grpo_4b_multinode_train.sh $TASK_NNODES $TASK_NODE_K $TASK_MASTER_IP $TASK_MASTER_PORT" &
+    export TASK_NODE_K=$(( $TASK_NODE_K+1 ))
+done
+
+# master 节点: 阻塞等待训练完成 (NODE_RANK=0)
+echo "#### TASK_MASTER_IP is $TASK_MASTER_IP (NODE_RANK=0, blocking)"
+ssh -p 22 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+  root@$TASK_MASTER_IP \
+  "$ENV_PREFIX bash $TASK_EXP_DIR/run_rl_grpo_4b_multinode_train.sh $TASK_NNODES 0 $TASK_MASTER_IP $TASK_MASTER_PORT"
+
+EXIT_CODE=$?
+echo "Training finished or exited. (exit code=$EXIT_CODE)"

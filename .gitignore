@@ -1,0 +1,19 @@
+# 大体积数据文件（不入库，按 README 说明自行生成/下载）
+data/code/code_17k_grpo_meta.jsonl
+data/code/code_17k_grpo.jsonl
+data/math/dapo_math_17k/data/train-00000-of-00001.parquet
+data/math/dapo_math_17k_grpo.jsonl
+
+# 运行时产物
+configs/
+logs/
+ckpt/
+final_ckpt/
+final_ckpt_new/
+__pycache__/
+*.pyc
+
+# scripts/tools 探针的运行产物
+scripts/tools/logs_*/
+scripts/tools/.locks_*/
+scripts/tools/overlap_out/

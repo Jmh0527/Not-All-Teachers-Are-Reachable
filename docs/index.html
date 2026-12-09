@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not All Teachers Are Reachable: A Statistical Manifold View of On-Policy Distillation</title>
+  <meta name="description" content="From a statistical manifold perspective, a teacher is unreachable when its output distributions lie off the student's manifold. We study teacher reachability, geometric extrapolation, and domain routing in on-policy distillation.">
+  <meta property="og:title" content="Not All Teachers Are Reachable">
+  <meta property="og:description" content="A Statistical Manifold View of On-Policy Distillation">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://jmh0527.github.io/Not-All-Teachers-Are-Reachable/">
+  <meta property="og:url" content="https://jmh0527.github.io/Not-All-Teachers-Are-Reachable/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/Jmh0527/Not-All-Teachers-Are-Reachable/main/figures/fig1_motivation_readme.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="styles.css?v=202612091625">
+  <script src="site.js?v=202612091625" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="lang-switch" href="index.zh.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+
+  <header class="container masthead" id="top">
+    <h1 class="title">Not All Teachers Are Reachable:<br>A Statistical Manifold View of On-Policy Distillation</h1>
+    <div class="links" aria-label="Project resources">
+      <a class="badge badge-arxiv" href="https://arxiv.org/abs/2612.11322"><svg class="badge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg><span class="badge-label">arXiv</span></a>
+      <a class="badge badge-github" href="https://github.com/Jmh0527/Not-All-Teachers-Are-Reachable"><svg class="badge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="badge-label">GitHub</span></a>
+      <a class="badge badge-hf" href="https://huggingface.co/Suzally/Not-All-Teachers-Are-Reachable"><svg class="badge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.4446 11.5059c0 1.1021.1673 2.1585.4847 3.1563-.0378-.0028-.0691-.0058-.1058-.0058-.4209 0-.8015.16-1.0704.4512-.3454.3737-.4984.8335-.4316 1.293a1.576 1.576 0 0 0 .2148.5978c-.2319.1864-.4018.4456-.4844.7578-.0646.2448-.131.7543.2149 1.2794a1.4552 1.4552 0 0 0-.0625.1055c-.208.3923-.2207.8372-.0371 1.25.2783.6258.9696 1.1175 2.3126 1.6467.8356.3292 1.5988.5411 1.6056.543 1.1046.2847 2.104.4277 2.969.4277 1.4173 0 2.4754-.3849 3.1525-1.1446 1.538.2651 2.791.1403 3.592.006.6773.7555 1.7332 1.1387 3.1467 1.1387.8649 0 1.8643-.143 2.969-.4278.0068-.0019.77-.2138 1.6056-.543 1.343-.5292 2.0343-1.0208 2.3126-1.6466.1836-.4129.171-.8577-.037-1.25a1.4685 1.4685 0 0 0-.0626-.1056c.346-.525.2795-1.0346.2149-1.2793-.0826-.3122-.2525-.5714-.4844-.7579.11-.1816.1831-.3788.2148-.5977.0669-.4595-.0862-.9193-.4316-1.293-.2688-.2913-.6495-.4513-1.0704-.4513-.0209 0-.0376.0008-.0588.0018.3162-.9966.4846-2.0518.4846-3.1523 0-5.807-4.7362-10.5144-10.5789-10.5144-5.8426 0-10.5788 4.7073-10.5788 10.5144Zm10.5788-9.4831c5.2727 0 9.5476 4.246 9.5476 9.483a9.4201 9.4201 0 0 1-.2696 2.2365c-.0039-.0047-.0079-.011-.0117-.0156-.274-.3255-.6679-.5059-1.1075-.5059-.352 0-.714.1155-1.0763.3438-.2403.1517-.5058.422-.7793.7598-.2534-.3492-.608-.5832-1.0137-.6465a1.5174 1.5174 0 0 0-.2344-.0176c-.9263 0-1.4828.7993-1.6935 1.5177-.1046.2426-.6065 1.3482-1.3614 2.0978-1.1681 1.1601-1.4458 2.3534-.8396 3.6382-.843.1029-1.5836.0927-2.365-.006.5906-1.212.3626-2.4388-.8426-3.6322-.755-.7496-1.2568-1.8552-1.3614-2.0978-.2107-.7184-.7673-1.5177-1.6935-1.5177-.078 0-.1568.0054-.2344.0176-.4057.0633-.7604.2973-1.0137.6465-.2735-.3379-.539-.6081-.7794-.7598-.3622-.2283-.7243-.3438-1.0762-.3438-.4266 0-.8094.171-1.0821.4786a9.4208 9.4208 0 0 1-.2598-2.1936c0-5.237 4.2749-9.483 9.5475-9.483zM8.6443 7.0036c-.4838.0043-.9503.2667-1.1934.7227-.3536.6633-.1006 1.4873.5645 1.84.351.1862.4883-.5261.836-.6485.3107-.1095.841.399 1.0078.086.3536-.6634.1025-1.4874-.5625-1.84a1.3659 1.3659 0 0 0-.6524-.1602Zm6.8403 0c-.2199-.002-.4426.05-.6504.1602-.665.3526-.9181 1.1766-.5645 1.84.1669.313.6971-.1955 1.0079-.086.3476.1224.4867.8347.838.6485.6649-.3527.916-1.1767.5624-1.84-.243-.456-.7096-.7184-1.1934-.7227Zm-9.7565 1.418a.8768.8768 0 0 0-.877.877c0 .4846.3925.877.877.877a.8768.8768 0 0 0 .877-.877.8768.8768 0 0 0-.877-.877zm12.6434 0c-.4845 0-.879.3925-.879.877 0 .4846.3945.877.879.877a.8768.8768 0 0 0 .877-.877.8768.8768 0 0 0-.877-.877zM8.7927 11.459c-.179-.003-.2793.1107-.2793.416 0 .8097.3874 2.125 1.4279 2.924.207-.7123 1.3453-1.2832 1.5079-1.2012.2315.1167.2191.4417.6074.7266.3884-.285.374-.6098.6056-.7266.1627-.082 1.3009.4889 1.5079 1.2012 1.0404-.799 1.4278-2.1144 1.4278-2.924 0-1.2212-1.583.6402-3.5413.6485-1.4686-.0061-2.7266-1.0558-3.2639-1.0645zM4.312 14.4768c.5792.365 1.6964 2.2751 2.1056 3.0177.1371.2488.371.3536.582.3536.4188 0 .7465-.4138.0391-.9395-1.0636-.791-.6914-2.0846-.1836-2.1642a.4302.4302 0 0 1 .0664-.004c.4616 0 .666.7892.666.7892s.5959 1.4898 1.6213 2.508c.942.9356 1.062 1.703.4961 2.6661-.0164-.004-.0159.0236-.1484.2149-.1853.2673-.4322.4688-.7188.6152-.5062.2269-1.1397.2696-1.7833.2696-1.037 0-2.1017-.1824-2.6975-.336-.0293-.0075-3.6505-.9567-3.1916-1.8224.0771-.1454.2033-.2031.3633-.2031.6463 0 1.823.9551 2.3283.9551.113 0 .196-.0865.2285-.2031.2249-.8045-3.2787-1.0522-2.9846-2.1642.0519-.1967.193-.2757.3907-.2754.854 0 2.7704 1.4923 3.172 1.4923.0307 0 .0525-.0085.0645-.0274.2012-.3227.1096-.5865-1.3087-1.4395-1.4182-.8533-2.4315-1.329-1.8653-1.9416.0651-.0707.1574-.1015.2695-.1015.8611.0002 2.8948 1.84 2.8948 1.84s.5487.5683.8809.5683c.0762 0 .1416-.0315.1855-.1054.2355-.3946-2.1858-2.2183-2.3224-2.971-.0926-.51.0641-.7676.3555-.7676-.0006.008.1701-.0285.4942.1759zm16.2257.5918c-.1366.7526-2.5579 2.5764-2.3224 2.9709.044.074.1092.1055.1855.1055.3321 0 .881-.5684.881-.5684s2.0336-1.8397 2.8947-1.84c.1121 0 .2044.0308.2695.1016.5662.6125-.447 1.0882-1.8653 1.9415-1.4183.853-1.51 1.1168-1.3087 1.4396.012.0188.0337.0273.0644.0273.4016 0 2.3181-1.4923 3.1721-1.4923.1977-.0002.3388.0787.3907.2754.294 1.112-3.2095 1.3597-2.9846 2.1642.0325.1166.1156.2032.2285.2032.5054 0 1.682-.9552 2.3283-.9552.16 0 .2862.0577.3633.2032.459.8656-3.1623 1.8149-3.1916 1.8224-.5958.1535-1.6605.336-2.6975.336-.6351 0-1.261-.0409-1.7638-.2599-.2949-.1472-.5488-.3516-.7383-.625-.0411-.0682-.1026-.1476-.1426-.205-.5726-.9679-.455-1.7371.4903-2.676 1.0254-1.0182 1.6212-2.508 1.6212-2.508s.2044-.7891.666-.7891a.4318.4318 0 0 1 .0665.0039c.5078.0796.88 1.3732-.1836 2.1642-.7074.5257-.3797.9395.039.9395.211 0 .445-.1047.5821-.3535.4092-.7426 1.5264-2.6527 2.1056-3.0178.5588-.3524.99-.1816.8497.5918z"/></svg><span class="badge-label">Hugging Face</span></a>
+    </div>
+
+    <figure class="teaser">
+      <a href="assets/fig1_motivation_wide.png" aria-label="Open the teacher reachability diagram at full size">
+        <img src="assets/fig1_motivation_wide.png" width="3472" height="773" fetchpriority="high"
+          alt="Four manifold diagrams in a row, showing a same-pipeline RL teacher, a larger teacher and its projection, a geometric mixture teacher, and two domain-routed RL teachers.">
+      </a>
+      <figcaption>Teacher reachability in OPD. <span class="mth"><i>ℳ</i></span> denotes the student<span class="apos">&rsquo;</span>s statistical manifold. The arrows trace the student<span class="apos">&rsquo;</span>s optimization path from the pre-RL distribution <span class="mth"><i>π</i><sub>S</sub></span>. <strong>(a)</strong> The same-pipeline RL teacher <span class="mth"><i>π</i><sub>S</sub><sup>∗</sup></span> lies on <span class="mth"><i>ℳ</i></span>. <strong>(b)</strong> The larger same-family teacher <span class="mth"><i>π</i><sub>T</sub></span> typically lies off <span class="mth"><i>ℳ</i></span>. Its projection <span class="mth"><i>π</i><sub>T</sub><sup>proj</sup></span> gives the best attainable fit. <strong>(c)</strong> The geometric mixture teacher <span class="mth"><i>π</i><sub>λ</sub></span>, which combines <span class="mth"><i>π</i><sub>S</sub></span> and <span class="mth"><i>π</i><sub>S</sub><sup>∗</sup></span> with weight <span class="mth"><i>λ</i></span>, remains close to <span class="mth"><i>ℳ</i></span>. <strong>(d)</strong> Domain routing brings the student into a shared neighborhood of the RL teachers <span class="mth"><i>π</i><sub>math</sub></span> and <span class="mth"><i>π</i><sub>code</sub></span>.</figcaption>
+    </figure>
+  </header>
+
+  <main id="main" class="container">
+    <section id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Conditions for surpassing the teacher in OPD</h2>
+      <p>Setting aside combinations of RL and OPD, we ask whether OPD on its own allows a student to surpass its teacher.</p>
+      <p>The training objective of OPD is fixed. Whichever KL estimator, token pruning or reward shaping is used, OPD optimizes the student to approach the teacher<span class="apos">&rsquo;</span>s distribution as closely as possible on the student<span class="apos">&rsquo;</span>s own prefixes. In practice, what differs most is <strong>the choice and construction of the teacher</strong>.</p>
+      <p>Different teachers affect OPD in different ways. A larger model as the teacher does not necessarily distill better, because the transferred capability does not always keep pace with the teacher<span class="apos">&rsquo;</span>s own capability. This raises the question of how the choice of teacher affects OPD.</p>
+      <p>To understand what happens during OPD training, we analyze the process from the perspective of the statistical manifold. In short, the output distributions of an LLM over all prefixes, taken as a whole, can be viewed as a point on a manifold, and the model parameters serve as local coordinates on it. With the architecture fixed, the distributions corresponding to all possible parameter settings form the statistical manifold of the model. LLMs with different architectures may be able to express different ranges of distributions.</p>
+      <p>Whether the method is SFT, RL or OPD, training updates the parameters and moves the model<span class="apos">&rsquo;</span>s output distributions along its own manifold. In OPD training, if the teacher distribution we want to approach does not lie on the student<span class="apos">&rsquo;</span>s manifold at all, the target is clearly unreachable. OPD then pursues the fit with the smallest KL on the student<span class="apos">&rsquo;</span>s manifold. From the perspective of information geometry, the target has become the projection of the teacher distribution onto the student<span class="apos">&rsquo;</span>s manifold, and OPD in fact pulls the student toward the projected distribution rather than toward the true teacher distribution.</p>
+      <p>Assuming ideal optimization, the student can certainly be pulled toward its target. For OPD to surpass the teacher stably, two conditions should hold:</p>
+      <ol class="conditions">
+        <li>Obtain or construct a target distribution whose task performance is better than that of the baseline teacher.</li>
+        <li>The target distribution lies on the student<span class="apos">&rsquo;</span>s manifold, or close enough to it that the student can fit it approximately.</li>
+      </ol>
+      <p class="note-after">The four teacher settings below differ in which of these two conditions they satisfy. Only one of them satisfies both.</p>
+    </section>
+
+    <section id="teachers" aria-labelledby="teachers-title">
+      <h2 id="teachers-title">Four teacher settings</h2>
+      <div class="table-wrap">
+        <table class="summary">
+          <caption>Whether each teacher setting meets the two conditions.</caption>
+          <thead>
+            <tr><th scope="col">Teacher setting</th><th scope="col">Condition 1</th><th scope="col">Condition 2</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">(a) Same-Pipeline RL Teacher</th><td><span class="mark-no" aria-label="not met">✗</span></td><td><span class="mark-yes" aria-label="met">✓</span></td></tr>
+            <tr><th scope="row">(b) Larger Same-Family Teacher</th><td><span class="mark-yes" aria-label="met">✓</span></td><td><span class="mark-no" aria-label="not met">✗</span></td></tr>
+            <tr><th scope="row">(c) Geometric Mixture Teacher</th><td><span class="mark-yes" aria-label="met">✓</span></td><td><span class="mark-yes" aria-label="met">✓</span></td></tr>
+            <tr><th scope="row">(d) Domain-Routed RL Teachers</th><td><span class="mark-no" aria-label="not met">✗</span></td><td><span class="mark-no" aria-label="not met">✗</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Condition 1: the target performs better than the baseline teacher. Condition 2: the target lies on the student<span class="apos">&rsquo;</span>s manifold, or close enough to it to be fit approximately.</p>
+
+      <article class="setting" id="same-pipeline">
+        <figure class="setting-figure">
+          <a href="assets/crop-a-same-pipeline-rl.png" aria-label="Open the diagram of the same-pipeline RL teacher at full size">
+            <img src="assets/crop-a-same-pipeline-rl.png" width="1100" height="783" loading="lazy" alt="The student starts at pi S and approaches the RL teacher pi S star on the same manifold.">
+          </a>
+        </figure>
+        <div class="setting-text">
+          <h3>(a) Same-Pipeline RL Teacher</h3>
+          <p>The teacher and the student share the same architecture, so the same-pipeline RL teacher <span class="mth"><i>π</i><sub>S</sub><sup>∗</sup></span> lies on the student<span class="apos">&rsquo;</span>s manifold <span class="mth"><i>ℳ</i></span>. Starting from the pre-RL distribution <span class="mth"><i>π</i><sub>S</sub></span>, the student can approach <span class="mth"><i>π</i><sub>S</sub><sup>∗</sup></span> through OPD. This teacher is reachable by construction.</p>
+          <p><strong>This setting meets Condition 2 but not Condition 1, so the student can only reach the teacher<span class="apos">&rsquo;</span>s level and can hardly surpass it directly.</strong></p>
+        </div>
+      </article>
+
+      <article class="setting" id="larger-teacher">
+        <figure class="setting-figure">
+          <a href="assets/crop-b-larger-same-family.png" aria-label="Open the diagram of the larger same-family teacher at full size">
+            <img src="assets/crop-b-larger-same-family.png" width="1100" height="783" loading="lazy" alt="An off-manifold teacher pi T projects to pi T proj on the student’s manifold.">
+          </a>
+        </figure>
+        <div class="setting-text">
+          <h3>(b) Larger Same-Family Teacher</h3>
+          <p>This is the common strong-to-weak setting. The teacher and the student differ in architecture, so the teacher distribution <span class="mth"><i>π</i><sub>T</sub></span> may lie off the student<span class="apos">&rsquo;</span>s manifold. What the student can finally approach is the projection <span class="mth"><i>π</i><sub>T</sub><sup>proj</sup></span> shown in the figure.</p>
+          <div class="equations" tabindex="0" role="group" aria-label="Projection of the teacher onto the student manifold">
+            <div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="pi T proj belongs to the argmin over pi in M of the KL divergence from pi to pi T"><mrow><msubsup><mi>π</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">proj</mi></msubsup><mo>∈</mo><munder><mrow><mi>arg</mi><mspace width="0.16em"></mspace><mi>min</mi></mrow><mrow><mi>π</mi><mo>∈</mo><mi mathvariant="script">M</mi></mrow></munder><msub><mi>D</mi><mrow><mi mathvariant="normal">KL</mi></mrow></msub><mo stretchy="false">(</mo><mi>π</mi><mo>‖</mo><msub><mi>π</mi><mi mathvariant="normal">T</mi></msub><mo stretchy="false">)</mo></mrow></math></div>
+          </div>
+          <p>A larger teacher can itself perform better than a smaller model, but the performance the student reaches depends on the projection, <strong>so this setting meets Condition 1 but not Condition 2.</strong> Note in particular that we cannot tell whether the projection of the teacher onto the student<span class="apos">&rsquo;</span>s manifold performs better or worse than the teacher distribution itself, so in principle surpassing the teacher remains possible.</p>
+        </div>
+      </article>
+
+      <article class="setting setting-tall" id="geometric-teacher">
+        <figure class="setting-figure">
+          <a href="assets/crop-c-geometric-mixture.png" aria-label="Open the diagram of the geometric mixture teacher at full size">
+            <img src="assets/crop-c-geometric-mixture.png" width="1100" height="783" loading="lazy" alt="The geometric mixture pi lambda extends the change from the pre-RL model to its RL counterpart.">
+          </a>
+        </figure>
+        <div class="setting-text">
+          <h3>(c) Geometric Mixture Teacher</h3>
+          <p>We construct a normalized geometric mixture teacher distribution <span class="mth"><i>π</i><sub>λ</sub></span>. The pre-RL distribution <span class="mth"><i>π</i><sub>S</sub></span> and the RL distribution <span class="mth"><i>π</i><sub>S</sub><sup>∗</sup></span> are the two endpoints of the diagram. For a token <span class="mth"><i>v</i></span> in the vocabulary <span class="mth"><i>𝒱</i></span>, take the weighted sum of the two log-probabilities in log space, then apply a softmax:</p>
+          <div class="equations" tabindex="0" role="group" aria-label="Normalized geometric mixture">
+            <div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="g lambda of v equals one minus lambda times log pre-RL probability plus lambda times log RL probability"><mrow><msub><mi>g</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msub><mi>π</mi><mi mathvariant="normal">S</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>+</mo><mi>λ</mi><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msubsup><mi>π</mi><mi mathvariant="normal">S</mi><mo>∗</mo></msubsup><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math></div>
+            <div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="pi lambda of v equals the softmax of g lambda, which equals the normalization of the weighted probability product"><mrow><msub><mi>π</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo stretchy="false">(</mo><msub><mi>g</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mi mathvariant="normal">S</mi></msub><msup><mrow><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>λ</mi></mrow></msup><msubsup><mi>π</mi><mi mathvariant="normal">S</mi><mo>∗</mo></msubsup><msup><mrow><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><mi>λ</mi></msup></mrow><mrow><munder><mo>∑</mo><mrow><mi>u</mi><mo>∈</mo><mi mathvariant="script">V</mi></mrow></munder><msub><mi>π</mi><mi mathvariant="normal">S</mi></msub><msup><mrow><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>λ</mi></mrow></msup><msubsup><mi>π</mi><mi mathvariant="normal">S</mi><mo>∗</mo></msubsup><msup><mrow><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><mi>λ</mi></msup></mrow></mfrac></mrow></math></div>
+          </div>
+          <p>Writing <span class="mth"><i>Z</i><sub>λ</sub></span> = <span class="mth"><span style="white-space:nowrap"><i>Σ</i><sub><i>u</i>∈<i>𝒱</i></sub> exp(<i>g</i><sub>λ</sub>(<i>u</i>))</span></span> for the normalizer, we have</p>
+          <div class="equations" tabindex="0" role="group" aria-label="Log probability of the geometric mixture teacher">
+            <div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="log pi lambda of v equals g lambda of v minus log Z lambda"><mrow><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msub><mi>π</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>g</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msub><mi>Z</mi><mi>λ</mi></msub></mrow></math></div>
+          </div>
+          <h4>From the mixture to the training advantage</h4>
+          <p>This construction echoes the reward extrapolation of ExOPD. For a token <span class="mth"><i>v</i></span>, subtract the student<span class="apos">&rsquo;</span>s log-probability from the teacher<span class="apos">&rsquo;</span>s:</p>
+          <div class="equations" tabindex="0" role="group" aria-label="Exact sampled-token advantage">
+            <div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="The advantage is teacher log probability minus current student log probability, equal to g lambda minus log Z lambda minus log pi theta"><mrow><msub><mi>A</mi><mi>t</mi></msub><mo>=</mo><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msub><mi>π</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>g</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msub><mi>Z</mi><mi>λ</mi></msub><mo>−</mo><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math></div>
+          </div>
+          <p>When the two endpoints are close, <span class="mth"><i>Z</i><sub>λ</sub></span> stays close to 1 and <span class="mth">log&nbsp;<i>Z</i><sub>λ</sub></span> stays close to 0. In our experiments <span class="mth">|log&nbsp;<i>Z</i><sub>λ</sub>|</span> is about two orders of magnitude smaller than <span class="mth">|<i>g</i><sub>λ</sub>(<i>v</i>)|</span>, so training can omit the normalizer. At <span class="mth"><i>λ</i></span> = 1.2 the advantage becomes</p>
+          <div class="equations" tabindex="0" role="group" aria-label="Training advantage at lambda 1.2">
+            <div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="The training advantage at lambda 1.2 is 1.2 log RL probability minus 0.2 log pre-RL probability minus log student probability"><mrow><msub><mi>A</mi><mi>t</mi></msub><mo>≈</mo><mn>1.2</mn><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msubsup><mi>π</mi><mi mathvariant="normal">S</mi><mo>∗</mo></msubsup><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><mn>0.2</mn><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msub><mi>π</mi><mi mathvariant="normal">S</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">log</mi><mspace width="0.16em"></mspace><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math></div>
+          </div>
+          <p>We find that the geometric mixture distribution lies approximately on the student<span class="apos">&rsquo;</span>s manifold, and that a small extrapolation at <span class="mth"><i>λ</i></span> &gt; 1 performs better than the baseline teacher. <strong>This setting therefore meets both Condition 1 and Condition 2.</strong></p>
+        </div>
+      </article>
+
+      <article class="setting" id="routed-teachers">
+        <figure class="setting-figure">
+          <a href="assets/crop-d-domain-routed.png" aria-label="Open the diagram of domain-routed RL teachers at full size">
+            <img src="assets/crop-d-domain-routed.png" width="1100" height="783" loading="lazy" alt="The student approaches a shared neighborhood of the math and code RL teachers.">
+          </a>
+        </figure>
+        <div class="setting-text">
+          <h3>(d) Domain-Routed RL Teachers</h3>
+          <p>This is a common way to merge domain capabilities by running OPD with multiple RL teachers. The math teacher <span class="mth"><i>π</i><sub>math</sub></span> and the code teacher <span class="mth"><i>π</i><sub>code</sub></span> in the figure both share the student<span class="apos">&rsquo;</span>s architecture, so each lies on the student<span class="apos">&rsquo;</span>s manifold <span class="mth"><i>ℳ</i></span>. <strong>Training in fact pulls the student distribution as close as possible to a shared neighborhood of the RL teachers, which meets neither Condition 1 nor Condition 2.</strong></p>
+          <p>Because both teacher distributions are reachable, the allocation and ordering of the training data matter. If one RL teacher contributes much more data, or the data are not shuffled so that training concentrates on one domain at a time, this can in principle easily affect how well the capabilities of multiple teachers are merged.</p>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Experimental results are held back from the project page for now.
+         The markup is left intact, so restoring them only means deleting the
+         comment delimiters below -->
+    <!--
+<section id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Experimental results</h2>
+      <p><strong>Distributional fit.</strong> At sampled prefixes of each student checkpoint<span class="apos">&rsquo;</span>s rollouts, we compare its next-token distribution <span class="mth"><i>p</i><sub>t</sub></span> with the reference distribution <span class="mth"><i>q</i><sub>t</sub></span>. We average the top-16 overlap ratio and full-vocabulary KL divergence. The top-16 overlap ratio measures agreement on the most probable tokens. KL divergence measures discrepancies in token probabilities. A high overlap ratio and low KL indicate that the student and reference next-token distributions are close.</p>
+      <p><strong>Task evaluation.</strong> All experiments use non-thinking mode for training and evaluation. We report avg@16 for math and avg@4 for code.</p>
+
+      <h3>Reachability of a single teacher</h3>
+      <p>We run three OPD experiments, each starting from the same pre-RL Qwen3-1.7B model and using a different RL teacher. We track overlap ratio and KL between the student and its teacher during training.</p>
+      <div class="results-stack">
+        <figure class="wide fig-medium">
+          <a href="assets/fig2_offmanifold.png" aria-label="Open the single-teacher training curves at full size">
+            <img src="assets/fig2_offmanifold.png" width="1200" height="978" loading="lazy" alt="Single-teacher OPD curves showing that overlap improves faster and KL falls further with the same-pipeline RL teacher.">
+          </a>
+          <figcaption>Distributional fit of Qwen3-1.7B to the 1.7B-RL, 4B-RL, and 8B-RL teachers during OPD.</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col" rowspan="2">Model</th><th scope="col" colspan="2">AIME</th><th scope="col" colspan="2">HMMT</th><th scope="col" rowspan="2">Avg.</th><th scope="col" rowspan="2">Overlap ratio</th><th scope="col" rowspan="2">KL divergence</th></tr>
+              <tr><th scope="col">2025</th><th scope="col">2026</th><th scope="col">2025</th><th scope="col">2026</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Qwen3-1.7B</th><td>10.00</td><td>10.62</td><td>3.75</td><td>7.20</td><td class="avg">7.89</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr class="group-start"><th scope="row">Qwen3-1.7B-RL</th><td>34.79</td><td>37.92</td><td>20.62</td><td>26.52</td><td class="avg">29.96</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><th scope="row">&rarr; Distilled 1.7B</th><td>35.21</td><td>37.08</td><td>20.42</td><td>26.52</td><td class="avg">29.81</td><td class="best">0.9816</td><td class="best">0.0016</td></tr>
+              <tr class="group-start"><th scope="row">Qwen3-4B-RL</th><td>58.96</td><td>61.04</td><td>38.12</td><td>40.72</td><td class="avg">49.71</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><th scope="row">&rarr; Distilled 1.7B</th><td>35.00</td><td>37.71</td><td>21.46</td><td>27.46</td><td class="avg">30.41</td><td>0.7480</td><td>0.2907</td></tr>
+              <tr class="group-start"><th scope="row">Qwen3-8B-RL</th><td>68.13</td><td>71.67</td><td>44.58</td><td>44.32</td><td class="avg">57.17</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><th scope="row">&rarr; Distilled 1.7B</th><td>38.12</td><td>43.75</td><td>26.46</td><td>25.57</td><td class="avg">33.47</td><td>0.7452</td><td>0.1665</td></tr>
+            </tbody>
+          </table>
+          <p class="table-caption">Accuracy (%) on the four competition math benchmarks. Each RL teacher is followed by the Qwen3-1.7B student distilled from it. Overlap and KL give the final distributional fit between each distilled student and its teacher.</p>
+        </div>
+      </div>
+      <p>With the same-pipeline RL teacher, overlap ratio rises from 0.7548 to 0.9379 and KL falls from 0.4371 to 0.0079 in just 50 training steps, despite a poor initial fit. For both larger same-family teachers, overlap ratio and KL also improve during the first 50 steps, but overlap then stays near 0.75 and KL fluctuates around 0.27 for Qwen3-4B-RL and 0.19 for Qwen3-8B-RL.</p>
+      <p>On the task side, the student distilled from the same-pipeline RL teacher nearly matches its teacher<span class="apos">&rsquo;</span>s average accuracy (29.81% vs. 29.96%). As teacher size increases to 4B and 8B, average teacher accuracy rises to 49.71% and 57.17%, respectively, while the corresponding 1.7B students reach only 30.41% and 33.47%.</p>
+      <aside class="takeaway">
+        <div class="takeaway-title">Takeaway</div>
+        <p class="takeaway-text">In OPD, the student can readily reach its same-pipeline RL teacher but has difficulty reaching larger same-family teachers.</p>
+      </aside>
+
+      <h3>Reachability of geometric mixture teachers</h3>
+      <p>We evaluate how closely students fit geometric mixture teachers constructed from each pre-RL model and its math RL counterpart. For each of the 1.7B, 4B, and 8B models, we run OPD with five mixture weights from 0.8 to 1.2. We initialize each student from its pre-RL model and use the same OPD configuration as in the single-teacher experiments.</p>
+      <figure class="wide">
+        <a href="assets/fig3_converge.png" aria-label="Open the geometric mixture training curves at full size">
+          <img src="assets/fig3_converge.png" width="1950" height="915" loading="lazy" alt="Overlap and KL during training at five geometric mixture weights for Qwen3-1.7B, 4B and 8B.">
+      </a>
+      <figcaption>Distributional fit to geometric mixture teachers during OPD training. Each column shows results for the 1.7B, 4B, and 8B students at one mixture weight <span class="mth"><i>λ</i></span>.</figcaption>
+      </figure>
+      <p>Across all three model scales and five mixture weights, overlap ratio rises sharply and KL falls rapidly in the first 50 training steps. By the end of training, overlap ratio ranges from 0.9612 to 0.9829 and KL from 0.0013 to 0.0034. The close final fit supports the approximate reachability of normalized geometric mixture teachers.</p>
+
+      <p>On task performance, average accuracy peaks at <span class="mth"><i>λ</i></span> = 1.2 for all three model scales. Interpolation at <span class="mth"><i>λ</i></span> = 0.8 and 0.9 yields no consistent gains across model scales. At <span class="mth"><i>λ</i></span> = 1.2, the distilled students improve average accuracy by 1.2&ndash;2.0% over the students distilled from the RL teacher (<span class="mth"><i>λ</i></span> = 1) and by 1.4&ndash;1.9% over the corresponding RL models. We further compare the math accuracy of the geometric mixture teachers at <span class="mth"><i>λ</i></span> = 1.2 under direct decoding with that of their distilled students. At all three model scales, the distilled students match the teachers<span class="apos">&rsquo;</span> math performance and achieve slightly higher average accuracy. These results support the approximate reachability of the geometric mixture teachers.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Math benchmark accuracy (%). Rows compare an RL model, the normalized geometric mixture teacher at <span class="mth"><i>λ</i></span> = 1.2 under direct decoding, and the corresponding distilled student.</caption>
+          <thead>
+            <tr><th scope="col" rowspan="2">Model</th><th scope="col" colspan="2">AIME</th><th scope="col" colspan="2">HMMT</th><th scope="col" rowspan="2">Avg.</th></tr>
+            <tr><th scope="col">2025</th><th scope="col">2026</th><th scope="col">2025</th><th scope="col">2026</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Qwen3-1.7B-RL</th><td>34.79</td><td>37.92</td><td>20.62</td><td>26.52</td><td class="avg">29.96</td></tr>
+            <tr><th scope="row">Mixture teacher</th><td>35.21</td><td class="best">39.79</td><td>21.25</td><td class="best">28.03</td><td class="avg">31.02</td></tr>
+            <tr><th scope="row">&rarr; Distilled 1.7B</th><td class="best">36.04</td><td>38.75</td><td class="best">23.13</td><td>27.65</td><td class="avg best">31.39</td></tr>
+            <tr class="group-start"><th scope="row">Qwen3-4B-RL</th><td>58.96</td><td>61.04</td><td>38.12</td><td>40.72</td><td class="avg">49.71</td></tr>
+            <tr><th scope="row">Mixture teacher</th><td class="best">61.88</td><td>61.25</td><td>40.21</td><td>40.34</td><td class="avg">50.92</td></tr>
+            <tr><th scope="row">&rarr; Distilled 4B</th><td class="best">61.88</td><td class="best">61.88</td><td class="best">41.25</td><td class="best">41.29</td><td class="avg best">51.58</td></tr>
+            <tr class="group-start"><th scope="row">Qwen3-8B-RL</th><td>68.13</td><td>71.67</td><td>44.58</td><td>44.32</td><td class="avg">57.18</td></tr>
+            <tr><th scope="row">Mixture teacher</th><td>66.04</td><td>71.67</td><td>47.50</td><td>42.80</td><td class="avg">57.00</td></tr>
+            <tr><th scope="row">&rarr; Distilled 8B</th><td class="best">69.37</td><td class="best">72.50</td><td class="best">48.96</td><td class="best">45.27</td><td class="avg best">59.03</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="takeaway">
+        <div class="takeaway-title">Takeaway</div>
+        <p class="takeaway-text">In OPD, the student can closely fit geometric mixture teachers constructed from the pre-RL and RL distributions, including mild extrapolations beyond the RL model.</p>
+      </aside>
+
+      <h3>Reachability of multiple teachers</h3>
+      <p>We compare MOPD and ExOPD with two unrouted equal-weight mixtures of the teacher distributions, one geometric (GeoMix) and one in probability space (ProbMix), and with elementwise weight averaging of the two RL teachers. Mixing the two RL teachers<span class="apos">&rsquo;</span> on-manifold output distributions may yield a target off the student<span class="apos">&rsquo;</span>s manifold. We measure distributional fit during training and evaluate the distilled students on math and code benchmarks.</p>
+      <div class="results-stack">
+        <figure class="wide fig-medium fig-narrow">
+          <a href="assets/fig4_mopd.png" aria-label="Open the multi-teacher training curves at full size">
+            <img src="assets/fig4_mopd.png" width="1200" height="1022" loading="lazy" alt="Training curves for MOPD, ExOPD, GeoMix and ProbMix on math and code.">
+          </a>
+          <figcaption>Distributional fit of Qwen3-4B during multi-teacher OPD with MOPD, ExOPD, GeoMix, and ProbMix. Dashed lines show fit to each RL teacher on the weight-averaged model<span class="apos">&rsquo;</span>s mixed-domain rollouts.</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">Math</th><th scope="col">Code</th><th scope="col">Overall</th><th scope="col">Overlap ratio</th><th scope="col">KL divergence</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Weight Avg.</th><td>46.89%</td><td>57.59%</td><td>51.48%</td><td>0.9003</td><td>0.0385</td></tr>
+              <tr class="group-start"><th scope="row">MOPD</th><td>48.81%</td><td>61.37%</td><td>54.19%</td><td class="best">0.9759</td><td class="best">0.0036</td></tr>
+              <tr><th scope="row">ExOPD</th><td class="best">49.95%</td><td>61.83%</td><td class="best">55.04%</td><td>0.9584</td><td>0.0053</td></tr>
+              <tr><th scope="row">GeoMix</th><td>47.51%</td><td class="best">62.18%</td><td>53.80%</td><td>0.9173</td><td>0.0346</td></tr>
+              <tr><th scope="row">ProbMix</th><td>41.72%</td><td>61.86%</td><td>50.35%</td><td>0.8910</td><td>0.0686</td></tr>
+            </tbody>
+          </table>
+          <p class="table-caption">Qwen3-4B distilled from its math and code RL teachers. Overall accuracy averages four math and three code benchmarks. Overlap and KL weight the two domains equally and use the corresponding original RL teacher as the reference.</p>
+        </div>
+      </div>
+      <p>MOPD and ExOPD integrate the abilities of several teachers effectively. GeoMix is less consistent across domains, and ProbMix performs poorly at integrating abilities overall.</p>
+      <p>Reachability accounts for the gap between routed and unrouted distillation. Both RL teachers lie on the student<span class="apos">&rsquo;</span>s manifold, so routing each prompt to its domain teacher moves the student toward their shared neighborhood, and the student then fits each domain<span class="apos">&rsquo;</span>s teacher closely. An unrouted mixture of the same on-manifold teacher distributions may instead land off the student<span class="apos">&rsquo;</span>s manifold, which the student can approach only through a projection, so the fit is looser. Routing thus decides how reachable the multi-teacher target is, but the target it reaches stays within the neighborhood of the teachers themselves.</p>
+      <aside class="takeaway">
+        <div class="takeaway-title">Takeaway</div>
+        <p class="takeaway-text">In multi-teacher OPD, domain-routed distillation yields a closer fit to each domain<span class="apos">&rsquo;</span>s RL teacher than unrouted distillation from mixtures of the same RL teachers<span class="apos">&rsquo;</span> output distributions.</p>
+      </aside>
+      <p class="closing">These findings motivate using teacher reachability to guide the selection, construction, and routing of OPD distillation targets.</p>
+    </section>
+    -->
+
+    <section id="citation" aria-labelledby="citation-title">
+      <div class="citation-head">
+        <h2 id="citation-title">BibTeX</h2>
+        <button type="button" class="copy-btn" id="copy-citation" data-copy-button hidden>Copy BibTeX</button>
+      </div>
+      <pre id="bibtex" tabindex="0"><code>@misc{jing2026notallteachers,
+  title         = {Not All Teachers Are Reachable: A Statistical Manifold View of On-Policy Distillation},
+  author        = {Jing, Mohan and Yang, Yue and Zhang, Kaili and Tang, Bo and Liu, Tao and Li, Weiqing},
+  year          = {2026},
+  eprint        = {2612.11322},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2612.11322}
+}</code></pre>
+      <p class="sr-only" aria-live="polite" id="copy-status"></p>
+    </section>
+  </main>
+</body>
+</html>

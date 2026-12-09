@@ -1,0 +1,17 @@
+# 本文件是 ms-swift 的可安装核心依赖 (framework.txt)。
+#
+# ⚠️ 它【不等于】本文训练脚本的实际环境。scripts/ 下的训练脚本在启动时会额外
+#    执行 pip install, 装上一组精确 pin:
+#
+#        mcore-bridge==1.6.1   megatron-core==0.16.1   vllm==0.19.1
+#        transformers==5.9.0   math_verify             latex2sympy2_extended
+#        weave
+#
+#    其中 transformers 已在此处 pin 到 5.9.0, megatron 侧见 requirements/megatron.txt,
+#    vllm 与奖励相关依赖见 requirements/rlhf.txt。
+#    完整复现环境 = framework.txt + megatron.txt + rlhf.txt。
+#
+#    这组依赖没有写进 install_requires, 是为了避免 `pip install -e .` 时 pip 重新解析
+#    vllm 的 torch/transformers 约束而覆盖脚本已装好的版本。需要一次性装齐时用:
+#        pip install -e ".[rlhf]"
+-r requirements/framework.txt

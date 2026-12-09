@@ -1,0 +1,537 @@
+:root {
+  color-scheme: light;
+  --ink: #111;
+  --text: #222;
+  --muted: #5b5b5b;
+  --link: #1a4fa0;
+  --box-head: rgb(203, 219, 238);
+  --box-body: rgb(224, 236, 248);
+  --page: 70rem;
+  --wide: 82rem;
+  --bg: linear-gradient(180deg, #c9d8ea 0%, #d6e2f1 38%, #e1eaf6 100%);
+  --panel: #f1f6fc;
+  --hairline: rgba(198, 214, 233, .7);
+  --shade: rgba(24, 48, 84, 1);
+  /* Soft depth instead of hard outlines. A card on a page this light reads as
+     pasted on when it carries one shadow, so the depth is spread over a stack
+     of them: a hairline contact shadow, then progressively wider and fainter
+     halos. Stacked this way the edge falls off gradually into the page rather
+     than ending at a definite line */
+  --shadow-card:
+    0 1px 1px rgba(24, 48, 84, .04),
+    0 3px 6px -2px rgba(24, 48, 84, .05),
+    0 8px 16px -8px rgba(24, 48, 84, .08),
+    0 18px 32px -16px rgba(24, 48, 84, .12),
+    0 36px 60px -30px rgba(24, 48, 84, .22),
+    0 60px 90px -50px rgba(24, 48, 84, .26);
+  --shadow-soft: 0 1px 2px rgba(24, 48, 84, .05), 0 4px 12px -8px rgba(24, 48, 84, .16);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: .75rem; }
+body {
+  margin: 0;
+  position: relative;
+  background: var(--bg) no-repeat;
+  color: var(--text);
+  font: 1rem/1.7 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+/* Body prose is set flush on both edges; headings, captions and tables are not.
+   English widens only the word spaces. Chinese has no spaces to widen, so it
+   distributes the slack between characters, which is how CJK is set justified. */
+.container p, .container li { text-align: justify; text-justify: inter-word; }
+:lang(zh) p, :lang(zh) li { text-justify: inter-character; }
+/* Hyphenation keeps narrow columns from stretching their word spaces */
+.container p {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+}
+a { color: var(--link); text-underline-offset: .18em; }
+a:hover { color: #0d3a7c; }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #4d7bc4;
+  outline-offset: 3px;
+}
+img { display: block; max-width: 100%; height: auto; }
+figure, p { margin: 0 0 1rem; }
+h1, h2, h3 { margin: 0; color: var(--ink); line-height: 1.3; }
+section { margin: 2.6rem 0; }
+section:first-child { margin-top: 0; }
+section:last-child { margin-bottom: 0; }
+section[id] { scroll-margin-top: 1rem; }
+
+.container {
+  max-width: var(--page);
+  margin: 2.2rem auto;
+  padding: 2rem 2.4rem;
+  background: var(--panel);
+  /* The border survives only as the faintest edge; the stacked shadow does the
+     separating, so nothing here reads as an outline */
+  border: 1px solid rgba(198, 214, 233, .3);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+.sr-only, .skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link:focus {
+  position: fixed;
+  z-index: 3;
+  left: 1rem;
+  top: 1rem;
+  padding: .5rem 1rem;
+  background: #fff;
+  border: 1px solid #999;
+}
+
+/* Apostrophe: `inline` (not `inline-block`) keeps it out of the line-break
+   opportunities, so contractions never split.
+   The font stack ends at PingFang SC and Microsoft YaHei, and on a Chinese
+   system system-ui itself resolves to a CJK face. Those faces carry U+2019 as a
+   full-width glyph: 16px of advance around 3px of ink, which opens a gap before
+   the s. The westScript faces below are present on macOS and Windows
+   respectively, so the quote is drawn from a proportional Latin face first */
+.apos {
+  display: inline;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  margin-left: -.015em;
+  margin-right: -.028em;
+}
+
+/* Inline math. The final sans fallback keeps symbols such as the superscript
+   star and the multiplication sign from being drawn by a CJK face, where they
+   are full-width */
+.mth { font-family: "Times New Roman", "Cambria Math", Times, "Helvetica Neue", Helvetica, Arial, serif; }
+.mth i { font-style: italic; }
+.mth sub, .mth sup { font-size: .7em; font-style: normal; line-height: 0; }
+
+/* Language switch, pinned to the top-right corner */
+.lang-switch {
+  position: absolute;
+  top: .9rem;
+  right: 1.1rem;
+  padding: .24rem .72rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .72);
+  color: #444;
+  font-size: .86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(24, 48, 84, .05), 0 6px 14px -10px rgba(24, 48, 84, .3);
+  transition: background-color .18s, color .18s, box-shadow .18s;
+}
+.lang-switch:hover {
+  background: #fff;
+  color: #000;
+  box-shadow: 0 2px 4px rgba(24, 48, 84, .06), 0 10px 20px -12px rgba(24, 48, 84, .32);
+}
+@media (max-width: 760px) {
+  .lang-switch { top: .6rem; right: .6rem; padding: .18rem .6rem; font-size: .8rem; }
+}
+
+/* Masthead: the title, the resource badges and the opening diagram share one
+   card. They answer the same question before the prose begins, and splitting
+   them across a tinted band and a separate card made the diagram read as an
+   afterthought to the title block */
+.masthead {
+  padding: 2.4rem 2.4rem 1.6rem;
+  text-align: center;
+}
+.masthead .title {
+  text-align: center;
+  font-size: 2.15rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.masthead .links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+  margin: 1.3rem 0 1.5rem;
+}
+/* The teaser closes the masthead card, flush with the padding rather than in a
+   card of its own, and its caption stays justified like the prose below */
+.teaser { margin: 0; }
+/* The plots are exported on an opaque white plate, which reads as a lighter
+   rectangle pasted onto the tinted card. `multiply` maps white onto whatever is
+   behind it, so the plate disappears and only the ink survives; the ink itself
+   is near-black, where multiply is very close to identity. The isolating
+   property is what lets the blend stop at the image instead of reaching the
+   card's own background.
+   This is applied to every content image at once rather than figure by figure,
+   so a plot added later cannot be forgotten. Badge icons are SVG and carry no
+   white plate, so they are excluded by matching only figures */
+.teaser img,
+main figure img {
+  mix-blend-mode: multiply;
+  isolation: isolate;
+}
+.teaser img {
+  margin: 0 auto;
+  border-radius: 10px;
+}
+.teaser figcaption {
+  margin-top: .9rem;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+.title {
+  text-align: center;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+  margin: 1.3rem 0 1.2rem;
+}
+/* Brand badges: each pill carries its own brand colour, with a shadow tinted
+   to match so the colour sits in the page rather than on top of it */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  padding: .38rem .95rem .38rem .8rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--badge-bg, #fff);
+  color: var(--badge-fg, #16233a);
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  box-shadow: 0 1px 2px var(--badge-shadow, rgba(24, 48, 84, .06)),
+              0 8px 18px -10px var(--badge-shadow, rgba(24, 48, 84, .3));
+  transition: box-shadow .18s, transform .18s, filter .18s;
+}
+.badge:hover {
+  color: var(--badge-fg, #16233a);
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 2px 5px var(--badge-shadow, rgba(24, 48, 84, .08)),
+              0 14px 26px -12px var(--badge-shadow, rgba(24, 48, 84, .42));
+}
+.badge-arxiv { --badge-bg: #b31b1b; --badge-fg: #fff; --badge-shadow: rgba(140, 18, 18, .45); }
+.badge-github { --badge-bg: #1f2328; --badge-fg: #fff; --badge-shadow: rgba(20, 22, 26, .45); }
+.badge-hf { --badge-bg: #ffd21e; --badge-fg: #1a1a1a; --badge-shadow: rgba(178, 140, 0, .42); }
+.badge-icon { width: 1.05em; height: 1.05em; flex: none; }
+.badge-label { white-space: nowrap; }
+
+/* Figures */
+figure { margin: 1.6rem 0; }
+figure a { display: block; }
+.wide img { margin: 0 auto; }
+.fig-medium img { max-width: min(40rem, 100%); }
+figcaption {
+  margin-top: .65rem;
+  color: #3d3d3d;
+  font-size: .92rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Section headings */
+/* The rule under a section title fades out to the right rather than
+   stopping dead, so it reads as a lead-in instead of a divider */
+h2 {
+  position: relative;
+  margin-bottom: 1.1rem;
+  padding-bottom: .55rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(160, 186, 216, .75), rgba(198, 214, 233, .25) 55%, transparent);
+}
+h3 { margin: 2.2rem 0 .7rem; font-size: 1.17rem; font-weight: 700; }
+
+/* Two conditions */
+.conditions {
+  margin: 1.1rem 0 0;
+  padding: .9rem 1.2rem .9rem 3.1rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f7fbff, #e7f0fa);
+  box-shadow:
+    inset 3px 0 0 rgba(160, 190, 225, .85),
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    0 1px 2px rgba(24, 48, 84, .04),
+    0 8px 18px -14px rgba(24, 48, 84, .28);
+}
+.conditions li { font-weight: 700; padding-left: .25rem; }
+.conditions li::marker { font-weight: 700; }
+.conditions li + li { margin-top: .45rem; }
+
+/* Four teacher settings: one uniform frame for every panel */
+/* Each card centers its diagram against the text block beside it */
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 1rem 1.9rem;
+  align-items: center;
+  margin: 0;
+  padding: 1.8rem 0;
+}
+/* When the text runs far past the diagram, centering would strand it, so it stays at the top */
+.setting-tall { align-items: start; }
+/* Cards are divided by a rule that fades out at both ends, so it reads as
+   breathing room rather than as a boundary drawn across the page */
+.setting + .setting { position: relative; }
+.setting + .setting::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hairline) 12%, var(--hairline) 88%, transparent);
+}
+.setting:first-of-type { padding-top: 1.2rem; }
+.setting:last-of-type { padding-bottom: 0; }
+/* The four diagrams are sketches, not plots: their job is to place a point
+   relative to the manifold, and at full column width they drew more attention
+   than the argument beside them. Capped and centered, they read as marginal
+   illustrations and leave the text as the received form */
+.setting-figure {
+  margin: 0 auto;
+  width: 100%;
+  max-width: min(19rem, 100%);
+  aspect-ratio: 7 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.setting-figure a { display: flex; width: 100%; height: 100%; transition: box-shadow .2s, transform .2s; }
+.setting-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  mix-blend-mode: multiply;
+  isolation: isolate;
+}
+.setting-figure a:hover { box-shadow: 0 12px 28px -16px rgba(24, 48, 84, .35); }
+.setting h3 { margin-top: 0; }
+.setting p:last-child { margin-bottom: 0; }
+/* Every card starts on the same baseline, so the rhythm between cards is even */
+.setting > * { margin-top: 0; }
+.setting .equations { font-size: 1rem; }
+.setting-text figure { margin: 1.1rem 0; }
+.setting h4 { margin: 1.6rem 0 .5rem; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+.note-after { margin-top: 1rem; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+/* A result pairs a figure with a table. They go one above the other rather than
+   side by side: the plots carry small multiples of curves and lose too much
+   detail at half a card's width, and a table squeezed to make room for one is
+   unreadable. Stacked, each keeps a readable size and the eye takes in the
+   picture before the numbers. Both are centered on the same axis so the pair
+   reads as one block */
+.results-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1.2rem 0 1.6rem;
+}
+.results-stack figure {
+  margin: 0 0 1.0rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* The plot is capped below the full text measure, which would blow a
+   five-curve panel up past the card's width and leave it competing with the
+   prose for attention */
+.results-stack figure img {
+  width: 100%;
+  max-width: min(34rem, 100%);
+  height: auto;
+}
+/* Both captions sit under their own body, on the same axis, so the two halves
+   share one reading order instead of one caption above and one below */
+/* The multi-teacher panel stacks more curves than the single-teacher one, so it
+   is capped tighter: at the same width its legend and axis labels crowd */
+.results-stack .fig-narrow img,
+.results-stack .fig-narrow figcaption { max-width: min(27rem, 100%); }
+.results-stack figcaption {
+  margin: .5rem 0 0;
+  max-width: min(34rem, 100%);
+  text-align: left;
+}
+.results-stack .table-wrap { margin: 0; max-width: 100%; }
+.results-stack table { margin: 0 auto; }
+/* A caption lifted out of <table> no longer inherits the caption rule, so it is
+   matched to the figure captions by hand: same size, leading and colour, so the
+   two halves of a result read at one weight */
+.results-stack .table-caption {
+  margin: 0 auto .5rem;
+  max-width: 42rem;
+  color: #3d3d3d;
+  font-size: .92rem;
+  line-height: 1.6;
+  text-align: left;
+}
+table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  font-size: .93rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+caption {
+  caption-side: top;
+  padding-bottom: .55rem;
+  color: #3d3d3d;
+  font-size: .92rem;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
+thead th {
+  padding: .45rem .8rem;
+  border-top: 2px solid #111;
+  border-bottom: 1px solid #111;
+  font-weight: 700;
+  vertical-align: bottom;
+}
+thead tr + tr th { border-top: 0; }
+tbody th, tbody td {
+  padding: .42rem .8rem;
+  border-bottom: 1px solid #ececec;
+  text-align: center;
+}
+tbody th { font-weight: 500; text-align: left; }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 2px solid #111; }
+tbody tr.group-start th, tbody tr.group-start td { border-top: 1px solid #c9c9c9; }
+th.avg, td.avg { background: rgb(216, 230, 245); }
+thead th { text-align: center; }
+.best { font-weight: 700; }
+/* Summary matrix: full width so the two conditions get room to breathe */
+table.summary { width: 100%; font-size: 1rem; }
+table.summary thead th { padding: .6rem 1.2rem; }
+table.summary tbody th, table.summary tbody td { padding: .62rem 1.2rem; }
+table.summary tbody th { font-weight: 600; text-align: center; }
+table.summary thead th:first-child { text-align: center; }
+table.summary .mark-yes, table.summary .mark-no { font-size: 1.15rem; }
+.mark-yes { color: #1b7f3a; font-weight: 700; }
+.mark-no { color: #b3261e; font-weight: 700; }
+.table-note { margin: .5rem 0 0; color: var(--muted); font-size: .9rem; }
+/* Equations */
+.equations {
+  margin: 1rem 0 1.2rem;
+  overflow-x: auto;
+  text-align: center;
+  font-size: 1.08rem;
+}
+.equations > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.4rem;
+}
+.equations > div + div { margin-top: .3rem; }
+.equations math { text-align: initial; }
+
+/* Takeaway boxes: one soft card with a tinted header band rather than two
+   stacked solid blocks */
+.takeaway {
+  margin: 1.5rem 0 0;
+  font-size: .95rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #eef5fc, var(--box-body));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), var(--shadow-soft);
+  overflow: hidden;
+}
+.takeaway-title {
+  padding: .35rem .85rem;
+  background: var(--box-head);
+  font-weight: 700;
+  color: var(--ink);
+}
+.takeaway-text { margin: 0; padding: .6rem .85rem .7rem; }
+.closing { margin: 1.6rem 0 0; }
+
+/* BibTeX */
+.citation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+.citation-head h2 { margin-bottom: .8rem; }
+.copy-btn {
+  padding: .32rem .9rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: box-shadow .18s, background-color .18s;
+}
+.copy-btn:hover { background: #fbfcfe; box-shadow: 0 2px 4px rgba(24, 48, 84, .06), 0 10px 20px -10px rgba(24, 48, 84, .28); }
+pre {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border: 0;
+  border-radius: 10px;
+  background: #e7eef7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(205, 219, 236, .7);
+  overflow-x: auto;
+  font-size: .85rem;
+  line-height: 1.55;
+  text-align: left;
+}
+code { font-family: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace; }
+
+/* Below this width the two-column card would squeeze its text under ~530px,
+   where justified lines start to show rivers. The card stacks instead. */
+@media (max-width: 1100px) {
+  .setting { grid-template-columns: minmax(0, 1fr); }
+  .setting-figure { aspect-ratio: auto; max-width: min(19rem, 100%); margin: 0 auto; }
+  .setting-figure a { height: auto; }
+  .setting-figure img { height: auto; }
+}
+/* A column this narrow cannot justify without rivers, so it goes ragged-right */
+@media (max-width: 900px) {
+  .container p, .container li, .teaser figcaption { text-align: left; }
+}
+@media (max-width: 760px) {
+  .title { font-size: 1.5rem; }
+  .masthead .title { font-size: 1.45rem; }
+  .masthead { padding: 1.8rem 1.15rem 1.2rem; }
+  /* A small gutter keeps the card's shadow readable instead of bleeding off-screen */
+  .container { margin: .9rem auto; padding: 1.5rem 1.15rem; border-radius: 12px; }
+  section { margin: 2.2rem 0; }
+  .setting { margin: 2rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
